@@ -6,8 +6,8 @@
   <title>TikTok Part Cutter</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f0f13; color: #f1f1f5; padding: 20px; }
-    .container { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 380px 1fr; gap: 24px; }
+    body { background: #0f0f13; color: #f1f1f5; padding: 20px; display: flex; flex-direction: column; min-height: 100vh; }
+    .container { max-width: 1120px; width: 100%; margin: 0 auto; display: grid; grid-template-columns: 400px 1fr; gap: 24px; flex: 1; }
     @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
     .panel { background: #191922; border: 1px solid #2b2b3a; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
     h1 { font-size: 1.25rem; margin-bottom: 4px; color: #fff; }
@@ -19,21 +19,34 @@
     input[type="range"] { width: 100%; }
     button {
       background: #6c5ce7; color: #fff; border: none; border-radius: 10px;
-      padding: 11px 14px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      padding: 11px 14px; font-size: 0.92rem; font-weight: 600; cursor: pointer;
     }
     button:hover { background: #5a4bd6; }
     button:disabled { background: #3b3b4d; cursor: not-allowed; }
     .btn-secondary { background: #2b2b3a; }
     .btn-secondary:hover { background: #3a3a4d; }
-    .row { display: flex; gap: 10px; }
+    .btn-green { background: #00b894; color: #0b1f1a; }
+    .btn-green:hover { background: #00a383; }
+    .row { display: flex; gap: 10px; align-items: end; }
     .row > div { flex: 1; }
     .preview-box { background: #191922; border: 1px solid #2b2b3a; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
     canvas { max-width: 100%; max-height: 620px; border-radius: 10px; background: #000; }
     .status { font-size: 0.88rem; color: #a5a5bc; min-height: 20px; text-align: center; }
-    .parts-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .parts-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow-y: auto; }
     .part-btn { padding: 6px 10px; font-size: 0.8rem; background: #2b2b3a; border-radius: 6px; }
     .part-btn.active { background: #00b894; color: #0b1f1a; }
     .small { font-size: 0.78rem; color: #8c8ca3; }
+
+    /* Baner na samym dole strony */
+    .bottom-banner {
+      max-width: 1120px; width: 100%; margin: 24px auto 0;
+      background: #191922; border: 1px solid #2b2b3a; border-radius: 14px;
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center; gap: 14px;
+      text-decoration: none; color: #f1f1f5; transition: border-color 0.2s;
+    }
+    .bottom-banner:hover { border-color: #6c5ce7; }
+    .bottom-banner img { max-height: 44px; max-width: 220px; object-fit: contain; border-radius: 6px; }
+    .bottom-banner span { font-size: 0.9rem; color: #b5b5c7; }
   </style>
 </head>
 <body>
@@ -53,7 +66,7 @@
         <div>
           <label>Format</label>
           <select id="formatSelect">
-            <option value="9:16">9:16 (TikTok / Shorts)</option>
+            <option value="9:16">9:16 (TikTok)</option>
             <option value="16:9">16:9 (Poziomy)</option>
           </select>
         </div>
@@ -88,8 +101,8 @@
       <hr style="border: 0; border-top: 1px solid #2b2b3a;" />
 
       <div>
-        <label>3. Tekst (np. PART 1)</label>
-        <input type="text" id="overlayText" placeholder="np. PART 1" />
+        <label>3. Tekst (wpisz {n}, aby samo wstawiało numer parta)</label>
+        <input type="text" id="overlayText" placeholder="np. PART {n}" />
       </div>
       <div class="row">
         <div>
@@ -114,6 +127,15 @@
         <button id="playBtn" class="btn-secondary" disabled>Odtwórz / Pauza</button>
         <button id="exportBtn" disabled>Pobierz wybrany part</button>
       </div>
+
+      <div class="row">
+        <div>
+          <label>Pobieraj od parta:</label>
+          <input type="number" id="startFromPart" value="1" min="1" />
+        </div>
+        <button id="exportAllBtn" class="btn-green" disabled>Pobierz od tego parta</button>
+      </div>
+
       <div class="status" id="status">Wgraj film, aby zacząć.</div>
     </div>
 
@@ -122,6 +144,17 @@
       <p class="small">Wskazówka: Eksport nagrywa obraz z dźwiękiem w czasie rzeczywistym (np. 60 s = ok. 60 s zapisu). Nie zamykaj karty w trakcie pobierania.</p>
     </div>
   </div>
+
+  <!-- =========================================================
+       BANER Z LOGO NA SAMYM DOLE STRONY
+       Podmień dwa poniższe linki:
+       1. href="TUTAJ_LINK_DO_STRONY"  -> adres strony po kliknięciu
+       2. src="TUTAJ_LINK_DO_LOGO"     -> link do obrazka logo (PNG/JPG/SVG)
+       ========================================================= -->
+  <a class="bottom-banner" href="TUTAJ_LINK_DO_STRONY" target="_blank" rel="noopener noreferrer">
+    <img src="TUTAJ_LINK_DO_LOGO" alt="Logo strony" onerror="this.style.display='none'" />
+    <span>Partner / Strona</span>
+  </a>
 
   <video id="video" playsinline crossorigin="anonymous" style="display:none;"></video>
 
@@ -142,9 +175,11 @@
     const textSize = document.getElementById('textSize');
     const textY = document.getElementById('textY');
     const partLenInput = document.getElementById('partLen');
+    const startFromPartInput = document.getElementById('startFromPart');
     const partsList = document.getElementById('partsList');
     const playBtn = document.getElementById('playBtn');
     const exportBtn = document.getElementById('exportBtn');
+    const exportAllBtn = document.getElementById('exportAllBtn');
 
     let bannerImg = null;
     let selectedPart = 0;
@@ -178,12 +213,14 @@
         b.textContent = `Part ${i + 1} (${Math.round(start)}-${Math.round(end)}s)`;
         b.onclick = () => {
           selectedPart = i;
+          startFromPartInput.value = i + 1;
           document.querySelectorAll('.part-btn').forEach((el, idx) => el.classList.toggle('active', idx === i));
           video.currentTime = start;
           drawFrame();
         };
         partsList.appendChild(b);
       }
+      startFromPartInput.max = total;
       if (selectedPart >= parts.length) selectedPart = 0;
     }
 
@@ -197,7 +234,6 @@
         const vw = video.videoWidth;
         const vh = video.videoHeight;
 
-        // Tło rozmyte (cover)
         const blur = Number(blurRange.value);
         ctx.save();
         if (blur > 0) ctx.filter = `blur(${blur}px)`;
@@ -207,11 +243,9 @@
         ctx.drawImage(video, (W - cw) / 2, (H - ch) / 2, cw, ch);
         ctx.restore();
 
-        // Lekkie przyciemnienie tła dla czytelności
         ctx.fillStyle = 'rgba(0,0,0,0.22)';
         ctx.fillRect(0, 0, W, H);
 
-        // Główny film (contain + skala użytkownika)
         const userScale = Number(scaleRange.value) / 100;
         const fitScale = Math.min(W / vw, H / vh) * userScale;
         const fw = vw * fitScale;
@@ -219,7 +253,6 @@
         ctx.drawImage(video, (W - fw) / 2, (H - fh) / 2, fw, fh);
       }
 
-      // Baner
       if (bannerImg) {
         const bw = W * (Number(bannerScale.value) / 100);
         const bh = (bannerImg.height / bannerImg.width) * bw;
@@ -227,9 +260,9 @@
         ctx.drawImage(bannerImg, (W - bw) / 2, by, bw, bh);
       }
 
-      // Tekst
-      const txt = overlayText.value.trim();
-      if (txt) {
+      const rawTxt = overlayText.value.trim();
+      if (rawTxt) {
+        const txt = rawTxt.replaceAll('{n}', selectedPart + 1);
         const size = Number(textSize.value);
         const ty = H * (Number(textY.value) / 100);
         ctx.save();
@@ -265,6 +298,7 @@
       buildParts();
       playBtn.disabled = false;
       exportBtn.disabled = false;
+      exportAllBtn.disabled = false;
       statusEl.textContent = `Gotowe! Czas: ${Math.round(video.duration)}s • Partów: ${parts.length}`;
       video.currentTime = 0;
     });
@@ -295,16 +329,20 @@
       else video.pause();
     });
 
-    exportBtn.addEventListener('click', async () => {
-      if (isExporting || !parts.length) return;
-      isExporting = true;
-      exportBtn.disabled = true;
-      playBtn.disabled = true;
+    function setControlsDisabled(state) {
+      exportBtn.disabled = state;
+      exportAllBtn.disabled = state;
+      playBtn.disabled = state;
+    }
 
-      const part = parts[selectedPart];
+    async function recordSinglePart(part) {
+      selectedPart = part.index;
+      document.querySelectorAll('.part-btn').forEach((el, idx) => el.classList.toggle('active', idx === part.index));
+
       video.pause();
       video.currentTime = part.start;
       await new Promise(res => video.addEventListener('seeked', res, { once: true }));
+      drawFrame();
 
       const canvasStream = canvas.captureStream(30);
       let combinedStream = canvasStream;
@@ -319,33 +357,60 @@
         ? 'video/webm;codecs=vp9,opus'
         : 'video/webm';
 
-      const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 4000000 });
-      const chunks = [];
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `part-${part.index + 1}.webm`;
-        a.click();
-        statusEl.textContent = `Pobrano Part ${part.index + 1}!`;
-        isExporting = false;
-        exportBtn.disabled = false;
-        playBtn.disabled = false;
-      };
+      return new Promise(async (resolve) => {
+        const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 4000000 });
+        const chunks = [];
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `part-${part.index + 1}.webm`;
+          a.click();
+          resolve();
+        };
 
-      recorder.start();
-      await video.play();
-      statusEl.textContent = `Nagrywanie Part ${part.index + 1}... nie zamykaj karty.`;
+        recorder.start();
+        await video.play();
+        statusEl.textContent = `Nagrywanie Part ${part.index + 1} / ${parts.length}... nie zamykaj karty.`;
 
-      const checkEnd = setInterval(() => {
-        if (video.currentTime >= part.end || video.ended) {
-          clearInterval(checkEnd);
-          video.pause();
-          recorder.stop();
-        }
-      }, 100);
+        const checkEnd = setInterval(() => {
+          if (video.currentTime >= part.end || video.ended) {
+            clearInterval(checkEnd);
+            video.pause();
+            recorder.stop();
+          }
+        }, 100);
+      });
+    }
+
+    exportBtn.addEventListener('click', async () => {
+      if (isExporting || !parts.length) return;
+      isExporting = true;
+      setControlsDisabled(true);
+
+      await recordSinglePart(parts[selectedPart]);
+
+      statusEl.textContent = `Pobrano Part ${selectedPart + 1}!`;
+      isExporting = false;
+      setControlsDisabled(false);
+    });
+
+    exportAllBtn.addEventListener('click', async () => {
+      if (isExporting || !parts.length) return;
+      const startIndex = Math.max(0, Math.min(parts.length - 1, (Number(startFromPartInput.value) || 1) - 1));
+
+      isExporting = true;
+      setControlsDisabled(true);
+
+      for (let i = startIndex; i < parts.length; i++) {
+        await recordSinglePart(parts[i]);
+      }
+
+      statusEl.textContent = `Gotowe! Pobrano party od ${startIndex + 1} do ${parts.length}.`;
+      isExporting = false;
+      setControlsDisabled(false);
     });
   </script>
 </body>
